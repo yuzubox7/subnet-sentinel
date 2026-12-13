@@ -139,7 +139,9 @@ def detect(
             )
         )
 
-    if m["tempo"] > 0 and m["blocks_since_last_step"] > 2 * m["tempo"]:
+    # Root (netuid 0) has no miner emission epoch of its own, so "stalled epoch"
+    # would fire on it forever without meaning anything.
+    if m["netuid"] != 0 and m["tempo"] > 0 and m["blocks_since_last_step"] > 2 * m["tempo"]:
         out.append(
             _finding(
                 "epoch_stall",

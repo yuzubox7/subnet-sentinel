@@ -135,7 +135,7 @@ async def collect(
                 "anomaly_counts": summarize(findings),
                 "worst_severity": worst(findings),
                 "series": series,
-                "state": (states or {}).get(str(netuid), ""),
+                "state": (states or {}).get(netuid) or (states or {}).get(str(netuid)) or "",
             }
         )
 
@@ -212,6 +212,7 @@ async def collect(
                 "anomalies": len(findings),
                 "worst": m["worst_severity"],
                 "clusters": mirror.get("largest_cluster", 0),
+                "mirrored": mirror.get("mirrored_validators", 0),
                 "url": m["identity"]["url"],
             }
         )
@@ -243,7 +244,7 @@ async def collect(
         "emission_usd_day": round(sum(s["emission_usd_day"] for s in subnets_out), 2),
         "median_score": percentile([s["score"] for s in subnets_out], 0.5),
         "anomalies": summarize(anomalies_out),
-        "mirrored_validators": sum(s["clusters"] for s in subnets_out),
+        "mirrored_validators": sum(s["mirrored"] for s in subnets_out),
     }
 
     overview = {

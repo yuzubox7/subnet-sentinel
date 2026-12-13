@@ -217,7 +217,7 @@ async function openDetail(netuid) {
             <h4 style="display:inline-block;margin-left:8px">${esc(f.title)}</h4>
             <p>${esc(f.detail)}</p>
             <div class="evidence">${Object.entries(f.evidence || {})
-              .map(([k, v]) => `<div>${esc(k)}<b>${esc(typeof v === "object" ? JSON.stringify(v) : v)}</b></div>`)
+              .map(([k, v]) => `<div title="${esc(evidenceText(v))}">${esc(k)}<b>${esc(evidenceText(v))}</b></div>`)
               .join("")}</div>
           </div>`
         )
@@ -264,6 +264,7 @@ async function openDetail(netuid) {
         <h2>${esc(d.name)}</h2>
         <div class="sub">netuid ${d.netuid} · ${esc(d.state || "unknown")} · ${d.symbol ? esc(d.symbol) : "α"} · block ${fmtInt(d.block)}</div>
         <div class="links">${links}</div>
+        ${d.identity?.description ? `<p class="desc">${esc(d.identity.description)}</p>` : ""}
       </div>
       <div class="ring" style="background:conic-gradient(var(--accent) ${h.score * 3.6}deg, var(--line) 0deg)">
         <div class="in"><b>${h.score}</b><span>${h.grade}</span></div>
@@ -314,14 +315,31 @@ async function openDetail(netuid) {
           <table class="dtable"><thead><tr><th class="num">uid</th><th>hotkey</th><th class="num">emission</th><th class="num">incentive</th><th></th></tr></thead><tbody>${miners}</tbody></table>
         </div>
       </div>
-    </div>`;
+    </div>
+    <p class="api-note">This page is one JSON file: <code>GET /api/subnets/${d.netuid}.json</code> · same data from a terminal: <code>sentinel show ${d.netuid}</code></p>`;
   detail.querySelector(".back").onclick = () => (location.hash = "");
   window.scrollTo({ top: 0 });
 }
 
+function evidenceText(v) {
+  if (v === null || v === undefined) return "—";
+  if (Array.isArray(v)) {
+    if (!v.length) return "none";
+    if (typeof v[0] === "object") {
+      const c = v[0];
+      if (c.uids) return `${v.length} cluster${v.length > 1 ? "s" : ""} · largest ${c.size} uids (${c.uids.slice(0, 6).join(", ")}${c.uids.length > 6 ? "…" : ""})`;
+      return `${v.length} items`;
+    }
+    return v.slice(0, 8).join(", ") + (v.length > 8 ? "…" : "");
+  }
+  if (typeof v === "object") return Object.entries(v).map(([k, x]) => `${k}: ${evidenceText(x)}`).join(" · ");
+  if (typeof v === "number") return Number.isInteger(v) ? v.toLocaleString("en-US") : v.toFixed(4);
+  return String(v);
+}
+
 function sparkline(values) {
   if (!values || values.length === 0) return `<text x="4" y="40" fill="#5d6875" font-size="10">no history yet</text>`;
-  if (values.length === 1) return `<circle cx="150" cy="37" r="3" fill="#7cfc9b"/>`;
+  if (values.length === 1) return `<circle cx="150" cy="37" r="3" fill="#7cfc9b"/><text x="160" y="41" fill="#5d6875" font-size="10">collecting history…</text>`;
   const min = Math.min(...values);
   const max = Math.max(...values);
   const span = max - min || 1;
