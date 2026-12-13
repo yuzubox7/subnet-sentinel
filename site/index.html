@@ -85,7 +85,7 @@
       <h2>Where the numbers come from</h2>
       <ul class="prov">
         <li><b>Chain state</b> — <code>SubtensorModule</code> reads through the runtime read API of <code>finney</code>: metagraph, weight matrix, subnet states, TAO/USD feed.</li>
-        <li><b>Cadence</b> — snapshot rebuilt every 20 minutes by GitHub Actions; the header block height streams live from the chain over WebSocket while you watch.</li>
+        <li><b>Cadence</b> — the snapshot is rebuilt every 30 minutes by the collector job (<code>deploy/snapshot.workflow.yml</code>); the header block height streams live from the chain over WebSocket while you watch.</li>
         <li><b>No estimate, no model</b> — derived values are arithmetic over chain fields (Gini, normalised HHI, cosine similarity, EMA gap). Unpriced subnets stay in the table with price 0 rather than being dropped.</li>
       </ul>
       <pre class="cmd"><span class="c"># the same engine, from a terminal</span>

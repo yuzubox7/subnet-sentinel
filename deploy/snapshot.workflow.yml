@@ -1,12 +1,12 @@
 name: snapshot
 
-# Rebuilds the public snapshot every 20 minutes and force-pushes it to the
+# Rebuilds the public snapshot every 30 minutes and force-pushes it to the
 # `data` branch, which the dashboard and the Worker read. One commit per run,
 # so the branch never grows a history of 1.6 MB JSON blobs.
 
 on:
   schedule:
-    - cron: "*/20 * * * *"
+    - cron: "*/30 * * * *"
   workflow_dispatch:
 
 permissions:

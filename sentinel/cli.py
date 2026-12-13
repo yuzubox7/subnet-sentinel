@@ -176,11 +176,22 @@ def anomalies(
 def watch(
     netuid: int,
     interval: int = typer.Option(30, help="Seconds between reads."),
+    data: Path = typer.Option(Path("data"), help="Snapshot directory whose network context the score uses."),
     endpoint: Optional[str] = typer.Option(None),
 ) -> None:
     """Poll one subnet live from chain and print what changed."""
     from .chain import Chain
     from .metrics import health, subnet_metrics, weight_mirroring
+
+    # Use the same network-relative reference points the snapshot used, so a
+    # score printed here matches the score on the page for the same block.
+    context = {"active_share_p75": 0.05, "earners_share_p75": 0.2}
+    overview = Path(data) / "overview.json"
+    if overview.exists():
+        try:
+            context.update(json.loads(overview.read_text()).get("context") or {})
+        except Exception:
+            pass
 
     async def loop() -> None:
         chain = Chain(endpoints=[endpoint] if endpoint else None)
@@ -193,7 +204,7 @@ def watch(
                 price = float((await chain.read("alpha_price", netuid=netuid))["tao_per_alpha"])
                 usd = float((await chain.read("tao_usd_price"))["accepted_usd"])
                 metrics = subnet_metrics(m, spot_price=price, tao_usd=usd)
-                h = health(metrics, {"active_share_p75": max(metrics["active_share"], 0.05), "earners_share_p75": 0.2})
+                h = health(metrics, context)
                 stamp = time.strftime("%H:%M:%S")
                 line = (
                     f"[{stamp}] block {m['block']} · score {h['score']:.1f} · "

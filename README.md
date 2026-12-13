@@ -111,7 +111,7 @@ counts, weight-mirroring clustering, every rule's trigger and severity ordering.
 ## Architecture
 
 ```
-        finney (wss)                          GitHub Actions (every 20 min)
+        finney (wss)                          collector cron (every 30 min)
              │                                          │
    sentinel/chain.py  ── reads ──► sentinel/collect.py ──┤
    endpoint fallback,            metrics · rules ·      │
@@ -129,7 +129,7 @@ counts, weight-mirroring clustering, every rule's trigger and severity ordering.
 - `sentinel/` — chain access, metrics, rules, history, CLI, dev server.
 - `site/` — the dashboard: one HTML file, one stylesheet, one ES module. No framework, no build step.
 - `worker/` — an edge worker that serves the same site and proxies the snapshot with a 120 s edge cache.
-- `.github/workflows/snapshot.yml` — tests, collects, publishes; one force-pushed commit keeps the data branch from bloating.
+- `deploy/snapshot.workflow.yml` — the CI definition (tests, collect, publish with one force-pushed commit). Drop it into `.github/workflows/` and the repo refreshes itself; the publish token used at upload time lacked the `workflow` scope, so it ships one directory over.
 - `docs/` — GitHub Pages root: the same dashboard reading the data branch, the demo video, screenshots, and the technical write-ups.
 
 ### Data model
@@ -164,7 +164,7 @@ python3 scripts/build_pages.py && git commit -am "docs" && git push
 
 ## Honesty notes
 
-- **Snapshot cadence, not streaming.** The dashboard is rebuilt every 20 minutes from chain
+- **Snapshot cadence, not streaming.** The dashboard is rebuilt every 30 minutes from chain
   state; only the block-height ticker is live. `sentinel watch` is the live path for a single
   subnet, and the JSON API is what a streaming UI would poll. The header says how far behind the
   snapshot is, instead of implying real time.
