@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Subnet Sentinel — Bittensor subnet health, emissions &amp; consensus anomalies</title>
+<meta name="description" content="Real-time health, emission and consensus-anomaly monitoring for all Bittensor subnets, computed from chain state." />
+<link rel="stylesheet" href="./styles.css" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0d10'/%3E%3Cpath d='M8 22l5-12 4 8 3-5 4 9' stroke='%237cfc9b' stroke-width='2.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#101418"/><path d="M7 22l5.5-13 4.2 8.6 3.1-5.4L25 22" stroke="#7cfc9b" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div>
+      <h1>SUBNET SENTINEL</h1>
+      <p>subnet health · emissions · consensus anomalies</p>
+    </div>
+  </div>
+  <div class="chainbar">
+    <div class="chainitem" id="live"><span class="dot" id="live-dot"></span><span id="live-label">connecting…</span></div>
+    <div class="chainitem"><span class="k">block</span><span class="v" id="block">—</span></div>
+    <div class="chainitem"><span class="k">TAO</span><span class="v" id="tao">—</span></div>
+    <div class="chainitem"><span class="k">snapshot</span><span class="v" id="age">—</span></div>
+  </div>
+</header>
+
+<main id="fleet">
+  <section class="kpis" id="kpis"></section>
+
+  <section class="split">
+    <div class="panel fleet">
+      <div class="panel-head">
+        <h2>Subnet fleet</h2>
+        <div class="controls">
+          <input id="search" type="search" placeholder="filter by name or netuid" autocomplete="off" />
+          <div class="chips" id="grade-filter">
+            <button data-grade="all" class="chip on">all</button>
+            <button data-grade="risk" class="chip">at risk</button>
+            <button data-grade="A" class="chip">A</button>
+            <button data-grade="B" class="chip">B</button>
+            <button data-grade="C" class="chip">C</button>
+            <button data-grade="D" class="chip">D/F</button>
+          </div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="fleet-table">
+          <thead>
+            <tr>
+              <th class="num" data-sort="netuid">net</th>
+              <th data-sort="name">name</th>
+              <th class="num" data-sort="score">score</th>
+              <th class="num" data-sort="active_share">active</th>
+              <th class="num" data-sort="validators">vals</th>
+              <th class="num" data-sort="consensus_weighted">consensus</th>
+              <th class="num" data-sort="emission_usd_day">emission/day</th>
+              <th class="num" data-sort="stake_usd">stake</th>
+              <th class="num" data-sort="anomalies">flags</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="panel-foot" id="fleet-foot"></div>
+    </div>
+
+    <aside class="panel feed">
+      <div class="panel-head">
+        <h2>Findings</h2>
+        <div class="chips" id="sev-filter"></div>
+      </div>
+      <div class="feed-list" id="feed"></div>
+    </aside>
+  </section>
+
+  <section class="method">
+    <div class="panel">
+      <h2>How the score is built</h2>
+      <p class="lede">Every subnet gets 0–100 from five readings of chain state, weighted as below. The weights are fixed and printed here, and each subnet's page shows the five components, so a score can always be recomputed by hand.</p>
+      <div class="weightgrid" id="weights"></div>
+      <p class="note">Reference points are the network's own distribution at this block (75th percentile of active-UID share and of paid-UID share), not hand-picked constants — the fleet is judged against itself, not against a target someone invented.</p>
+    </div>
+    <div class="panel">
+      <h2>Where the numbers come from</h2>
+      <ul class="prov">
+        <li><b>Chain state</b> — <code>SubtensorModule</code> reads through the runtime read API of <code>finney</code>: metagraph, weight matrix, subnet states, TAO/USD feed.</li>
+        <li><b>Cadence</b> — snapshot rebuilt every 20 minutes by GitHub Actions; the header block height streams live from the chain over WebSocket while you watch.</li>
+        <li><b>No estimate, no model</b> — derived values are arithmetic over chain fields (Gini, normalised HHI, cosine similarity, EMA gap). Unpriced subnets stay in the table with price 0 rather than being dropped.</li>
+      </ul>
+      <pre class="cmd"><span class="c"># the same engine, from a terminal</span>
+pip install -e .
+sentinel snapshot --out data
+sentinel ls --sort score --limit 20
+sentinel show 64
+sentinel watch 64 --interval 30</pre>
+    </div>
+  </section>
+
+  <footer>
+    <span>Subnet Sentinel · built for the 2026 Bittensor Global Hackathon, Developer Tools &amp; Infrastructure track</span>
+    <span><a href="https://github.com/yuzubox7/subnet-sentinel">source</a> · <a href="https://github.com/yuzubox7/subnet-sentinel/blob/main/docs/architecture.md">architecture</a> · MIT</span>
+  </footer>
+</main>
+
+<main id="detail" hidden></main>
+
+<script src="./app.js" type="module"></script>
+</body>
+</html>
